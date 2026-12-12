@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MachineMitra</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1424">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<meta name="claude:search" content="A mobile-friendly prototype marketplace for renting construction machinery such as JCB backhoes, Poclain excavators, loaders, cranes and tipper trucks. Customers pick their town to see nearby machines sorted by distance, check availability, call or WhatsApp the owner, or send a booking request. Owners list a machine with photos, price and location and see booking requests. Bold yellow and black, like construction equipment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffc20e;--acc:#e2391b;--ok:#1f8a4c}
+html[data-skin=dark]{color-scheme:dark;--bg:#17191c;--ink:#ececec;--soft:#23272c;--line:#3a3f46;--mut:#a3a8ae;--hd:#0f1012;--k:#0f1012;--kb:#3a4048;--hero:#1f2328;--heroInk:#ececec;--heroH:#ffc20e;--heroSub:#b9bec4;--ph:#2c3137;--dh:#2c3137;--dhInk:#ffc20e;--free:#16331f;--busy:#4a1d14}
+html[data-skin=light]{color-scheme:light;--bg:#ffffff;--ink:#141414;--soft:#f3f3f1;--line:#dcdcd8;--mut:#5f5f5f;--hd:#141414;--k:#141414;--kb:#141414;--hero:#f3f3f1;--heroInk:#141414;--heroH:#141414;--heroSub:#555;--ph:#e9e9e6;--dh:#141414;--dhInk:#ffffff;--free:#e3f4ea;--busy:#fbd9d2}
+html[data-skin=blue]{color-scheme:dark;--bg:#0e1b2e;--ink:#eef3f8;--soft:#16273f;--line:#2a3d5a;--mut:#9fb0c6;--hd:#0a1424;--k:#0a1424;--kb:#2a4466;--hero:#122340;--heroInk:#ffffff;--heroH:#ffc20e;--heroSub:#b5c4d8;--ph:#1d3150;--dh:#1d3150;--dhInk:#ffc20e;--free:#14382a;--busy:#4a1d22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bc{font-family:"Barlow Condensed","Noto Sans Telugu",sans-serif;line-height:1.05;margin:0}
+.te{font-family:"Noto Sans Telugu",sans-serif;font-size:13px;color:var(--mut);font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--hd);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Barlow Condensed";font-weight:700;font-size:24px;color:var(--y);text-decoration:none;margin-right:auto}
+#logoart svg{width:46px;height:46px;display:block}#fest{display:flex;align-items:center;gap:4px;font-size:13px;font-family:"Noto Sans Telugu",Barlow,sans-serif;font-weight:600;color:var(--y)}#fest svg{width:28px;height:28px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;white-space:nowrap;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--y);color:var(--k)}
+.hero{background:var(--hero);color:var(--heroInk);padding:28px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:700;color:var(--heroH)}
+.hero p{margin:8px 0 16px;max-width:52ch}
+.hero .te{color:var(--heroSub);font-size:15px}
+.hero svg{width:100%;height:auto;display:block}
+.find{background:var(--hd);color:#fff;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.find .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select,textarea{font:16px Barlow,sans-serif;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.find select{border-color:#444}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:0;cursor:pointer;background:var(--y);color:var(--k);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.k{background:var(--kb);color:#fff}.btn.g{background:#1faa53;color:#fff}.btn.o{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+.chips button{flex:none;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:30px}
+.chips button.on{background:var(--kb);color:var(--y);border-color:var(--kb)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--soft);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:16/10;background:var(--ph);display:flex;align-items:center;justify-content:center;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}.ph svg{width:80%}
+.tag{position:absolute;top:10px;left:10px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--ok);color:#fff}
+.tag.b{background:var(--acc)}.tag.s{left:auto;right:10px;top:auto;bottom:10px;background:#fff;color:#141414}
+.dist{position:absolute;top:10px;right:10px;background:var(--k);color:var(--y);font-weight:600;font-size:13px;padding:3px 10px;border-radius:20px}
+.cb{padding:14px;display:grid;gap:6px;flex:1}
+.cb h3{font-size:24px}
+.price{font-family:"Barlow Condensed";font-size:26px;font-weight:700}
+.price small{font-size:15px;color:var(--mut);font-weight:600}
+.meta{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}.acts>*{flex:1}
+section.v{display:none}section.v.on{display:block}
+.panel{max-width:760px;margin:24px auto 48px;padding:0 16px}
+.panel h2{font-size:38px;margin-bottom:4px}
+form.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
+form.f .full{grid-column:1/-1}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:84px;height:64px;object-fit:cover;border-radius:6px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);grid-column:1/-1}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dh{background:var(--dh);color:var(--dhInk);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dh h3{font-size:26px}.dh button{background:var(--kb);color:#fff;min-width:44px;padding:0}
+.db{padding:16px;display:grid;gap:12px;max-height:75vh;overflow:auto}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:10px}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/10;background:var(--ph);display:flex;align-items:center;justify-content:center}
+.gal img{width:100%;height:100%;object-fit:cover}.gal svg{width:70%}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal b{font-weight:600;color:var(--mut)}
+.cal span{padding:6px 0;border-radius:6px;background:var(--free)}
+.cal span.x{background:var(--busy);text-decoration:line-through}
+.cal span.p{background:none;opacity:.35}
+.req{background:var(--soft);border-radius:12px;padding:14px;display:grid;gap:6px;margin-bottom:12px}
+.req .acts>*{flex:0 1 auto}
+.st{font-weight:600}.st.Pending{color:#b37a00}.st.Accepted{color:var(--ok)}.st.Declined{color:var(--acc)}
+.stars{color:var(--y);font-weight:600}.pick{display:flex;gap:6px}.pick button{flex:1;padding:0;font-size:22px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}.pick button.on{background:var(--y);color:#141414}
+.live{background:var(--ok);color:#fff;border-radius:8px;padding:8px 10px;font-weight:600}
+#map{height:320px;border-radius:10px}
+.big{width:100%;font-size:20px;min-height:60px}
+.chips button{display:inline-flex;gap:6px;align-items:center}.chips button svg{width:34px;height:20px}
+.drive{position:fixed;left:0;bottom:22vh;width:180px;z-index:30;pointer-events:none;animation:drive 1.8s ease-in-out forwards}
+@keyframes drive{0%{transform:translateX(-200px)}100%{transform:translateX(calc(100vw + 40px))}}
+.drive svg{width:100%;animation:bob .25s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.drive{display:none}}
+.sheet{border:1px dashed var(--line);border-radius:10px;padding:10px;display:grid;gap:2px;font-size:15px}.sheet b{font-weight:600}
+.mfind{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}@media(max-width:760px){.mfind{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.mfind button{grid-column:1/-1}}
+.tools{display:flex;gap:6px}.sm{min-height:40px;padding:6px 12px;font-size:15px;background:transparent;color:#fff;border:1px solid #ffffff55}
+.urg{margin-top:12px;width:100%;background:var(--acc);color:#fff;font-size:18px;min-height:52px}
+.vbadge{display:inline-flex;align-items:center;gap:4px;background:#1f8a4c;color:#fff;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;vertical-align:middle}
+.fav{position:absolute;bottom:10px;left:10px;width:44px;height:44px;border-radius:50%;padding:0;background:#fff;color:#e2391b;font-size:22px;box-shadow:0 1px 4px #0005}
+.earn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:16px}.earn div{background:var(--soft);border-radius:12px;padding:12px}.earn b{display:block;font-family:"Barlow Condensed";font-size:28px;color:var(--y)}
+html[lang=te] .te{display:none}
+.lbl{font-weight:600;font-size:14px;margin-bottom:4px}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pp label{font-weight:500;font-size:13px}.pp .ppq{grid-column:1/-1;position:relative}
+.pps{position:absolute;z-index:15;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:300px;overflow:auto;box-shadow:0 6px 20px #0006}
+.pps button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:500}.pps small{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--y);padding:12px 18px;border-radius:10px;font-weight:600;display:none;z-index:20;max-width:92vw}
+.how{background:var(--k);color:#fff;padding:36px 0}
+.how h2{font-size:36px;color:var(--y);margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.steps div{border-top:4px solid var(--y);padding-top:10px}
+.steps h3{font-size:24px}
+.steps .te{color:#bbb}
+footer{padding:20px 0;font-size:13px;color:var(--mut)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:180px}form.f{grid-template-columns:minmax(0,1fr)}nav a{padding:8px 10px;font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#search"><span id="logoart"></span><span>MachineMitra</span><span id="fest"></span></a>
+  <nav>
+    <a href="#search" data-v="search">Find</a>
+    <a href="#list" data-v="list">List machine</a>
+    <a href="#mech" data-v="mech">Mechanics</a>
+    <a href="#owner" data-v="owner">My requests</a>
+  </nav>
+  <div class="tools"><button type="button" id="lang" class="sm">తెలుగు</button><button type="button" id="inst" class="sm" style="display:none">Install app</button></div>
+</div></header>
+
+<div id="banner" style="display:none;background:var(--acc);color:#fff;padding:10px 16px;text-align:center;font-weight:600"></div>
+<section class="v" id="v-search">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Rent a JCB, Poclain, crane or tipper near you</h1>
+      <p>Pick your town, see machines sorted by distance, then call the owner or send a booking request.<br><span class="te">మీ ఊరు ఎంచుకోండి — దగ్గరలో ఉన్న యంత్రాలు చూసి ఓనర్‌ను సంప్రదించండి లేదా బుక్ చేయండి.</span></p>
+      <form class="find" id="find">
+        <div class="full"><div class="lbl">Your location <span class="te" style="color:#bbb">మీ ప్రాంతం</span></div><div id="locpick"></div></div>
+        <label>Within<select id="rad"><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option><option value="250">250 km</option><option value="9999">Any distance</option></select></label>
+        <button type="submit">Search · వెతకండి</button>
+      </form>
+      <button type="button" id="urgent" class="urg">Need a machine today? Urgent</button>
+    </div>
+    <div id="heroart"></div>
+  </div></div>
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <div class="bar"><strong id="count"></strong>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="avail" style="width:22px;min-height:22px"> Available today only</label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="favs" style="width:22px;min-height:22px"> Saved ♥ only</label>
+      <select id="sort" style="width:auto" aria-label="Sort"><option value="near">Nearest first</option><option value="price">Lowest price</option><option value="rate">Best rating</option></select></div></div>
+    <div class="grid" id="results"></div>
+  </div>
+  <div class="how"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div><h3>1. Owner lists a machine</h3><p>Photos, price per hour, day or trip, operator included or not, and the machine's town.</p><p class="te">ఓనర్ ఫోటోలు, ధర, ఊరు అప్‌లోడ్ చేస్తారు.</p></div>
+      <div><h3>2. Customer searches</h3><p>Choose a town and machine type. Nearest machines come first, with busy dates marked.</p><p class="te">కస్టమర్ ఊరు బట్టి వెతుకుతారు.</p></div>
+      <div><h3>3. Call or book</h3><p>Call or WhatsApp the owner directly, or send a booking request with dates and site address.</p><p class="te">కాల్ / వాట్సాప్ లేదా బుకింగ్ రిక్వెస్ట్.</p></div>
+      <div><h3>4. Owner confirms</h3><p>Owner accepts or declines in My requests. Accepted dates show as booked to everyone.</p><p class="te">ఓనర్ ఒప్పుకుంటే బుకింగ్ ఖరారు.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="v" id="v-list"><div class="panel">
+  <h2>List your machine</h2>
+  <div class="te" style="font-size:15px">మీ యంత్రం వివరాలు ఇక్కడ అప్‌లోడ్ చేయండి</div>
+  <form class="f" id="lf">
+    <label>Machine type<select name="type" id="ftype" required></select></label>
+    <label>Model / make<input name="model" placeholder="e.g. JCB 3DX Super" required></label>
+    <label>Price (₹)<input name="price" type="number" min="1" inputmode="numeric" placeholder="1000" required></label>
+    <label>Per<select name="unit"><option value="hour">hour</option><option value="day">day</option><option value="trip">trip</option><option value="month">month</option></select></label>
+    <div class="full"><div class="lbl">Machine location</div><div id="fpick"></div></div>
+    <label>Area or village<input name="area" placeholder="e.g. Kukatpally"></label>
+    <label>Owner name<input name="owner" required></label>
+    <label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits" required></label>
+    <label>Year<input name="year" type="number" min="1980" max="2027" placeholder="2021"></label>
+    <label>Operator<select name="op"><option value="With operator">With operator</option><option value="Without operator">Without operator</option></select></label>
+    <label>Operator name<input name="op_name" placeholder="Driver / operator name"></label>
+    <label>Operator mobile<input name="op_phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits"></label>
+    <label>Diesel paid by<select name="diesel_by"><option value="Owner">Owner</option><option value="Customer">Customer</option></select></label>
+    <label>Operator batta (₹ per day)<input name="batta" type="number" min="0" inputmode="numeric" placeholder="0 if included"></label>
+    <label class="full">Details<textarea name="desc" rows="3" placeholder="Bucket size, capacity, diesel included or not, minimum hours…"></textarea></label>
+    <label class="full">Photos (up to 4)<input type="file" id="pics" accept="image/*" multiple></label>
+    <div class="thumbs full" id="thumbs"></div>
+    <div class="full"><button type="submit">Publish listing · ప్రచురించండి</button>
+    <p class="note">Your listing is linked to this phone. Use the same phone and browser to see requests and edit it.</p></div>
+  </form>
+</div></section>
+
+<section class="v" id="v-owner"><div class="panel">
+  <h2>My listings and requests</h2>
+  <div class="te" style="font-size:15px">మీ యంత్రాలు, వచ్చిన బుకింగ్ రిక్వెస్టులు</div>
+  <div id="earn"></div>
+  <h3 style="font-size:26px;margin:20px 0 10px">Requests for my machines</h3>
+  <div id="reqs"></div>
+  <h3 style="font-size:26px;margin:20px 0 10px">Bookings I sent</h3>
+  <div id="sent"></div>
+  <h3 style="font-size:26px;margin:20px 0 10px">My machines</h3>
+  <div id="mine"></div>
+</div></section>
+
+<section class="v" id="v-mech"><div class="panel" style="max-width:1240px">
+  <h2>Find a mechanic</h2>
+  <div class="te" style="font-size:15px">మెకానిక్‌ను వెతకండి — హైడ్రాలిక్, ఇంజిన్, గేర్‌బాక్స్, పెయింటర్, గ్లాస్</div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin-top:14px;align-items:end" class="mfind">
+    <div style="grid-column:1/-1"><div class="lbl">Your location</div><div id="mpick"></div></div>
+    <label>Within<select id="mrad"><option value="50">50 km</option><option value="100" selected>100 km</option><option value="250">250 km</option><option value="9999">Any distance</option></select></label>
+    <button type="button" id="mreg">Register as mechanic</button>
+  </div>
+  <div class="chips" id="mchips"></div>
+  <div class="bar"><strong id="mcount"></strong></div>
+  <div class="grid" id="mresults"></div>
+</div></section>
+
+<section class="v" id="v-trip"><div class="panel">
+  <h2>Live location</h2>
+  <div class="te" style="font-size:15px">మీ లొకేషన్ కస్టమర్‌కు కనిపిస్తుంది</div>
+  <div id="trip" style="margin-top:16px"></div>
+</div></section>
+
+<div class="wrap"><footer>Trial version. Machines marked Sample are examples with made-up owners and numbers.</footer></div>
+
+<dialog id="dlg"><div class="dh"><h3 id="dt"></h3><button type="button" id="dx" aria-label="Close">✕</button></div><div class="db" id="dbody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+// Fill these two from Supabase > Project Settings > API. The anon key is public by design.
+window.MM_CONFIG = {
+  url: "https://mkotgqtyzvgxgafxlaef.supabase.co",
+  anonKey: "sb_publishable_BzgSJnWxC2GjuX7mmU5QkQ_01OFWQz4",
+  theme: "blue", // dark, light or blue
+  showSamples: true // set false to hide the sample machines once real owners have listed
+};
+</script>
+<script>
+{
+const CITIES=[["Hyderabad",17.385,78.487],["Secunderabad",17.44,78.498],["Warangal",17.969,79.594],["Karimnagar",18.439,79.129],["Nizamabad",18.673,78.094],["Khammam",17.247,80.151],["Nalgonda",17.058,79.267],["Suryapet",17.141,79.624],["Mahbubnagar",16.749,77.986],["Siddipet",18.102,78.852],["Medak",18.045,78.261],["Sangareddy",17.624,78.087],["Adilabad",19.664,78.532],["Vijayawada",16.506,80.648],["Guntur",16.307,80.437],["Visakhapatnam",17.687,83.219],["Rajahmundry",17.001,81.804],["Kakinada",16.989,82.248],["Nellore",14.443,79.987],["Ongole",15.506,80.05],["Kurnool",15.828,78.037],["Anantapur",14.682,77.601],["Kadapa",14.467,78.824],["Tirupati",13.629,79.419]];
+const C=Object.fromEntries(CITIES.map(c=>[c[0],c]));
+const TYPES=["JCB / Backhoe","Poclain / Excavator","Loader","Crane","Tipper truck","Tractor","Road roller","Dozer"];
+
+/* simple machine drawings */
+const Y="#ffc20e",K="#141414",G="#555";
+const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x}" cy="${y}" r="${r*.4}" fill="${G}"/>`;
+const track=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="${K}"/>${[0,1,2,3].map(i=>`<circle cx="${x+16+i*(w-32)/3}" cy="${y+13}" r="7" fill="${G}"/>`).join('')}`;
+const ART={
+"JCB / Backhoe":`<rect x="70" y="70" width="110" height="45" rx="6" fill="${Y}"/><rect x="110" y="30" width="55" height="45" rx="4" fill="${Y}"/><rect x="118" y="37" width="40" height="30" fill="#bfe3ff" opacity=".8"/><path d="M70 85 L30 95 L22 120 L50 122 L55 100 L72 98Z" fill="${Y}"/><path d="M180 80 L215 40 L245 60 L250 95 L238 98 L232 68 L214 60 L188 95Z" fill="${Y}"/><path d="M236 95 l20 0 l-6 20 l-18 -6z" fill="${K}"/>${wheel(95,120,20)}${wheel(160,124,16)}`,
+"Poclain / Excavator":`${track(50,110,150)}<rect x="60" y="80" width="130" height="32" rx="5" fill="${Y}"/><rect x="70" y="45" width="50" height="40" rx="4" fill="${Y}"/><rect x="77" y="52" width="36" height="26" fill="#bfe3ff" opacity=".8"/><path d="M150 82 L200 25 L215 35 L170 90Z" fill="${Y}"/><path d="M200 25 L250 60 L242 70 L205 45Z" fill="${Y}"/><path d="M238 64 l22 18 l-8 24 l-24 -16z" fill="${K}"/>`,
+"Loader":`<rect x="80" y="70" width="110" height="45" rx="6" fill="${Y}"/><rect x="130" y="28" width="50" height="46" rx="4" fill="${Y}"/><rect x="137" y="35" width="36" height="30" fill="#bfe3ff" opacity=".8"/><path d="M80 80 L40 70 L38 85 L76 95Z" fill="${Y}"/><path d="M10 60 L45 60 L48 105 L14 110Z" fill="${K}"/>${wheel(105,120,22)}${wheel(170,120,22)}`,
+"Crane":`<rect x="50" y="85" width="170" height="30" rx="5" fill="${Y}"/><rect x="170" y="58" width="45" height="30" rx="4" fill="${Y}"/><rect x="176" y="63" width="32" height="20" fill="#bfe3ff" opacity=".8"/><path d="M80 88 L235 8 L240 18 L92 96Z" fill="${Y}" stroke="${K}" stroke-width="2"/><line x1="238" y1="14" x2="238" y2="70" stroke="${K}" stroke-width="2"/><path d="M232 70 h12 v8 a6 6 0 0 1 -12 0z" fill="${K}"/>${wheel(75,120,15)}${wheel(115,120,15)}${wheel(195,120,15)}`,
+"Tipper truck":`<path d="M40 50 L170 40 L175 100 L40 100Z" fill="${Y}"/><rect x="175" y="55" width="55" height="50" rx="6" fill="${Y}"/><rect x="190" y="62" width="32" height="22" fill="#bfe3ff" opacity=".8"/><rect x="40" y="98" width="190" height="10" fill="${K}"/>${wheel(70,118,16)}${wheel(108,118,16)}${wheel(205,118,16)}`,
+"Tractor":`<rect x="70" y="70" width="120" height="35" rx="6" fill="${Y}"/><rect x="70" y="30" width="55" height="45" rx="4" fill="none" stroke="${K}" stroke-width="5"/><rect x="160" y="50" width="6" height="22" fill="${K}"/>${wheel(95,105,30)}${wheel(180,115,18)}`,
+"Road roller":`<rect x="80" y="60" width="120" height="45" rx="6" fill="${Y}"/><rect x="120" y="22" width="50" height="40" rx="4" fill="${Y}"/><rect x="127" y="29" width="36" height="26" fill="#bfe3ff" opacity=".8"/><rect x="20" y="78" width="70" height="46" rx="22" fill="${K}"/><rect x="28" y="88" width="54" height="26" rx="13" fill="${G}"/>${wheel(175,112,18)}`,
+"Dozer":`${track(60,108,140)}<rect x="70" y="72" width="120" height="38" rx="5" fill="${Y}"/><rect x="115" y="35" width="50" height="40" rx="4" fill="${Y}"/><rect x="122" y="42" width="36" height="26" fill="#bfe3ff" opacity=".8"/><path d="M20 60 Q35 95 22 132 L45 132 L55 60Z" fill="${Y}" stroke="${K}" stroke-width="3"/><rect x="50" y="90" width="22" height="8" fill="${K}"/>`};
+const art=t=>`<svg viewBox="0 0 270 145" role="img" aria-label="${t}"><g stroke="#141414" stroke-width="2.5" stroke-linejoin="round">${ART[t]||ART["JCB / Backhoe"]}</g></svg>`;
+const g=(t,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><g stroke="#141414" stroke-width="3" stroke-linejoin="round">${ART[t]}</g></g>`;
+const FLEET=`<svg viewBox="0 100 1200 220" role="img" aria-label="JCB, Poclain, crane and tipper"><rect x="0" y="292" width="1200" height="28" fill="#3b2f22"/><rect x="0" y="288" width="1200" height="6" fill="#6b5236"/>${g("Poclain / Excavator",0,148,1.0)}${g("JCB / Backhoe",285,148,1.0)}${g("Crane",565,112,1.25)}${g("Tipper truck",905,140,1.05)}</svg>`;
+const mono=t=>ART[t].replaceAll("#ffc20e","#141414").replaceAll("#bfe3ff","#ffc20e").replaceAll("#555","#ffc20e");
+const gm=(t,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})">${mono(t)}</g>`;
+const LOGO=`<svg viewBox="0 0 120 120" role="img" aria-label="MachineMitra logo"><circle cx="60" cy="60" r="57" fill="#ffc20e" stroke="#141414" stroke-width="4"/>${gm("Crane",10,22,.2)}${gm("Tipper truck",62,26,.19)}${gm("Poclain / Excavator",8,56,.21)}${gm("JCB / Backhoe",62,57,.2)}<rect x="16" y="88" width="88" height="3" fill="#141414"/><text x="60" y="110" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#141414">MM</text></svg>`;
+const mini=t=>ART[t]?`<svg viewBox="0 0 270 145" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linejoin="round">${ART[t]}</g></svg>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5"/></svg>`;
+function drive(t){if(!ART[t]||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const d=document.createElement("div");d.className="drive";d.innerHTML=art(t);document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
+
+const SAMPLE=[
+["JCB / Backhoe","JCB 3DX Super",1100,"hour","Hyderabad","Kukatpally","Ravi Kumar","9000000001",2021,"With operator","Diesel included, minimum 4 hours."],
+["Poclain / Excavator","Tata Hitachi EX200",2200,"hour","Hyderabad","Shamshabad","Sai Teja","9000000002",2020,"With operator","20 ton, rock breaker available."],
+["Crane","Escorts Hydra 14T",9000,"day","Secunderabad","Bowenpally","Mahesh","9000000003",2019,"With operator","14 ton pick and carry crane."],
+["Tipper truck","Tata Signa 2823",3500,"trip","Sangareddy","Patancheru","Narsimha","9000000004",2022,"With operator","16 cubic metre body, sand and metal."],
+["Loader","CAT 424 Loader",1300,"hour","Warangal","Hanamkonda","Srinu","9000000005",2018,"With operator","Loading sand and aggregates."],
+["JCB / Backhoe","Mahindra EarthMaster",950,"hour","Siddipet","Gajwel","Venkat Reddy","9000000006",2020,"With operator","Farm work and borewell trenches."],
+["Tractor","Swaraj 744 with trolley",1800,"day","Nalgonda","Miryalaguda","Anjaiah","9000000007",2017,"With operator","Trolley and rotavator."],
+["Road roller","Volvo SD110 Roller",14000,"day","Vijayawada","Benz Circle","Prasad","9000000008",2019,"With operator","10 ton vibratory roller."],
+["Poclain / Excavator","Komatsu PC71",1600,"hour","Karimnagar","Kothirampur","Ramesh","9000000009",2021,"With operator","Mini excavator, narrow sites."],
+["Dozer","BEML BD50",3000,"hour","Khammam","Wyra Road","Krishna","9000000010",2016,"With operator","Land clearing and levelling."],
+["Crane","ACE 25T Mobile Crane",15000,"day","Guntur","Autonagar","Sekhar","9000000011",2020,"With operator","25 ton, boom 30 m."],
+["Tipper truck","Ashok Leyland 2518",3000,"trip","Mahbubnagar","Jadcherla","Yadagiri","9000000012",2018,"With operator","Murram and sand supply."]
+].map((s,i)=>({id:"s"+i,type:s[0],model:s[1],price:s[2],unit:s[3],city:s[4],area:s[5],owner:s[6],phone:s[7],year:s[8],op:s[9],desc:s[10],pics:[],off:i%3==0?[2,3]:i%4==1?[0,5,6]:[],sample:true}));
+
+
+const CFG=window.MM_CONFIG||{};
+document.documentElement.dataset.skin=CFG.theme||"dark";
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const range=(a,b)=>{const out=[];let d=new Date(a+"T00:00");const e=new Date(b+"T00:00");while(d<=e){out.push(dkey(d));d=addD(d,1)}return out};
+SAMPLE.forEach(m=>m.busy=m.off.map(n=>dkey(addD(today(),n))));
+const busyDates=m=>new Set(m.busy||[]);
+const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))*1.25};
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",3000)};
+const waTo=(p,t)=>`https://wa.me/${p?"91"+encodeURIComponent(p):""}?text=${encodeURIComponent(t)}`;
+const wa=p=>`https://wa.me/91${p}?text=${encodeURIComponent("Hi, I saw your machine on MachineMitra. Is it available?")}`;
+const safeUrl=u=>typeof u=="string"&&u.startsWith("https://")?u:"";
+const banner=t=>{const b=$("banner");b.textContent=t;b.style.display=t?"block":"none"};
+
+let sb=null,uid=null,machines=[],bookings=[],ratings=[],ready=false,verified=new Set(),favs=new Set(ls.get("mh_fav",[]));
+const vb=m=>verified.has(m.phone)?'<span class="vbadge" title="Verified by MachineMitra">✓ Verified</span>':'';
+const extrasTxt=m=>m.dieselBy||m.batta!=null?`<div class="meta">Diesel: ${esc(m.dieselBy||"ask owner")} · Operator batta: ${m.batta?rs(m.batta)+" / day":"included"}</div>`:"";
+const fromRow=r=>({id:r.id,owner_id:r.owner_id,type:r.type,model:r.model,price:+r.price,unit:r.unit,city:r.city,area:r.area,owner:r.owner_name,phone:r.phone,year:r.year,op:r.operator,desc:r.descr,state:r.state,district:r.district,lat:r.lat,lng:r.lng,dieselBy:r.diesel_by||"",batta:r.batta,opName:r.op_name||"",opPhone:r.op_phone||"",pics:(r.pics||[]).map(safeUrl).filter(Boolean),busy:r.busy||[]});
+const all=()=>[...machines,...(CFG.showSamples===false?[]:SAMPLE)];
+const byId=id=>all().find(m=>m.id==id);
+
+let LOC=ls.get("mh_loc2",{state:"Telangana",district:"Hyderabad",place:"Hyderabad",lat:17.385,lng:78.487});
+const meArr=()=>[LOC.place,+LOC.lat,+LOC.lng];
+const posOf=x=>x.lat!=null&&x.lng!=null?[x.city,+x.lat,+x.lng]:(C[x.city]||null);
+const dist=(me,x)=>{const p=posOf(x);return p?km(me,p):99999};
+const placeTxt=x=>`${x.area?x.area+", ":""}${x.city}${x.district&&x.district!=x.city?", "+x.district:""}`;
+let PL=null;const plReady=fetch("places.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>PL=j).catch(()=>PL=false);
+function makePicker(el,init,onChange){let cur={...init};
+el.innerHTML=`<div class="pp"><label>State<select class="pst"><option>Loading places…</option></select></label><label>District<select class="pds"></select></label><label class="ppq">Village / town<input class="pin" autocomplete="off" placeholder="Type village or town name"><div class="pps" hidden></div></label></div>`;
+const st=el.querySelector(".pst"),ds=el.querySelector(".pds"),inp=el.querySelector(".pin"),box=el.querySelector(".pps");
+const fillD=()=>{ds.innerHTML=Object.keys(PL[st.value]).map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')};
+const show=()=>{const L=PL[st.value][ds.value].p,q=inp.value.trim().toLowerCase();let r=q?L.filter(p=>p[0].toLowerCase().startsWith(q)).concat(L.filter(p=>!p[0].toLowerCase().startsWith(q)&&p[0].toLowerCase().includes(q))):L.filter(p=>p[3]=="T");r=r.slice(0,12);
+box.innerHTML=r.length?r.map(p=>`<button type="button" data-n="${esc(p[0])}"><span>${esc(p[0])}</span><small>${p[3]=="T"?"town":"village"}</small></button>`).join(''):`<div class="meta" style="padding:10px">No match. Try fewer letters.</div>`;box.hidden=false};
+const setDist=()=>{const c=PL[st.value][ds.value].c;cur={state:st.value,district:ds.value,place:ds.value,lat:c[0],lng:c[1]};inp.value="";onChange&&onChange(cur)};
+const sync=()=>{if(!PL)return;if(!PL[cur.state])cur={...cur,state:Object.keys(PL)[0]};st.value=cur.state;fillD();if(PL[cur.state][cur.district])ds.value=cur.district;inp.value=cur.place&&cur.place!=ds.value?cur.place:""};
+plReady.then(()=>{if(PL===false){el.innerHTML=`<select class="pds">${CITIES.map(c=>`<option>${c[0]}</option>`).join('')}</select>`;const s2=el.querySelector("select");if(C[cur.place])s2.value=cur.place;s2.onchange=()=>{const c=C[s2.value];cur={state:"",district:"",place:c[0],lat:c[1],lng:c[2]};onChange&&onChange(cur)};return}
+st.innerHTML=Object.keys(PL).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');sync();
+st.onchange=()=>{fillD();setDist()};ds.onchange=setDist;
+inp.oninput=show;inp.onfocus=show;inp.onblur=()=>setTimeout(()=>box.hidden=true,250);
+box.onmousedown=e=>e.preventDefault();
+box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PL[st.value][ds.value].p.find(x=>x[0]==b.dataset.n);cur={state:st.value,district:ds.value,place:p[0],lat:p[1],lng:p[2]};inp.value=p[0];box.hidden=true;inp.blur();onChange&&onChange(cur)}});
+return {get:()=>cur,set:v=>{cur={...v};sync()}}}
+const setLoc=v=>{LOC=v;ls.set("mh_loc2",v)};
+const spick=makePicker($("locpick"),LOC,v=>{setLoc(v);render()});
+const fpick=makePicker($("fpick"),LOC,null);
+$("ftype").innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+$("heroart").innerHTML=FLEET;$("logoart").innerHTML=LOGO;
+let cat="All";
+$("chips").innerHTML=["All",...TYPES].map(t=>`<button type="button" data-c="${t}" class="${t=="All"?"on":""}">${mini(t)}${t}</button>`).join('');
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;drive(cat);[...$("chips").children].forEach(x=>x.classList.toggle("on",x==b));render()};
+$("find").onsubmit=e=>{e.preventDefault();render();$("chips").scrollIntoView({behavior:"smooth"})};
+$("rad").onchange=render;$("avail").onchange=render;$("favs").onchange=render;$("sort").onchange=render;
+
+const photo=m=>m.pics&&m.pics.length?`<img src="${esc(m.pics[0])}" alt="${esc(m.model)}" loading="lazy">`:art(m.type);
+const money=m=>`₹${Number(m.price).toLocaleString('en-IN')} <small>/ ${esc(m.unit)}</small>`;
+function card(m,d){const free=!busyDates(m).has(dkey(today()));return `<article class="card"><div class="ph">${photo(m)}<span class="tag ${free?"":"b"}">${free?"Available today":"Busy today"}</span><span class="dist">${d<1?"Same town":Math.round(d)+" km"}</span>${m.sample?'<span class="tag s">Sample</span>':''}<button type="button" class="fav" data-fav="${esc(m.id)}" aria-label="Save">${favs.has(m.id)?"♥":"♡"}</button></div>
+<div class="cb"><div class="meta">${esc(m.type)}</div><h3>${esc(m.model)} ${vb(m)}</h3><div class="price">${money(m)}</div>
+<div class="meta">${esc(m.area?m.area+", ":"")}${esc(m.city)} · ${esc(m.op)}</div><div class="meta">${starTxt(mStats(m.id))}</div>
+<div class="acts"><button type="button" class="btn k" data-view="${esc(m.id)}">Details</button><button type="button" data-book="${esc(m.id)}">Book</button></div></div></article>`}
+function render(){const me=meArr(),r=+$("rad").value;let list=all().map(m=>[m,dist(me,m)]).filter(([m,d])=>d<=r&&(cat=="All"||m.type==cat)&&(!$("avail").checked||!busyDates(m).has(dkey(today())))&&(!$("favs").checked||favs.has(m.id)));const so=$("sort").value;list.sort((a,b)=>(!!a[0].sample-!!b[0].sample)||(so=="price"?(a[0].unit==b[0].unit?a[0].price-b[0].price:a[0].unit.localeCompare(b[0].unit)):so=="rate"?mStats(b[0].id).a-mStats(a[0].id).a:0)||a[1]-b[1]);
+$("count").textContent=`${list.length} machine${list.length==1?"":"s"} near ${me[0]}`;
+$("results").innerHTML=list.length?list.map(([m,d])=>card(m,d)).join(''):`<div class="empty">${ready||!sb?"No machines in this range. Try a wider distance or another type.<br><span class=\"te\">దూరం పెంచి మళ్ళీ చూడండి.</span>":"Loading machines…"}</div>`}
+
+const dlg=$("dlg");$("dx").onclick=()=>dlg.close();
+function open(t,h){$("dt").textContent=t;$("dbody").innerHTML=h;dlg.showModal()}
+function cal(m){const b=busyDates(m),t=today(),start=addD(t,-t.getDay());let h="Sun Mon Tue Wed Thu Fri Sat".split(" ").map(d=>`<b>${d}</b>`).join('');for(let i=0;i<28;i++){const d=addD(start,i);h+=`<span class="${d<t?"p":b.has(dkey(d))?"x":""}">${d.getDate()}</span>`}return `<div><strong>Next 4 weeks</strong> <span class="meta">· green free, red booked</span><div class="cal">${h}</div></div>`}
+function details(m){const g=(m.pics&&m.pics.length?m.pics.map(p=>`<div><img src="${esc(p)}" alt=""></div>`):[`<div>${art(m.type)}</div>`]).join('');
+open(m.model,`<div class="gal">${g}</div><div class="price">${money(m)}</div>${m.sample?'<div class="meta"><strong>Sample listing:</strong> made-up owner and number.</div>':''}
+<div>${esc(m.type)} · ${esc(m.year||"")} · ${esc(m.op)} ${vb(m)}<br>${esc(placeTxt(m))}</div>${extrasTxt(m)}${m.desc?`<div>${esc(m.desc)}</div>`:""}
+${cal(m)}<div><strong>Machine rating:</strong> ${starTxt(mStats(m.id))}</div><div><strong>Owner:</strong> ${esc(m.owner)} · ${esc(m.phone)}</div>${m.opName||m.opPhone?`<div><strong>Operator:</strong> ${esc(m.opName||"")}${m.opPhone?" · "+esc(m.opPhone):""}${m.opName?" · "+starTxt(oStats(m)):""}</div>`:""}${reviews(m)}
+<div class="acts"><a class="btn k" href="tel:+91${esc(m.phone)}">Call</a><a class="btn g" href="${wa(m.phone)}" target="_blank" rel="noopener">WhatsApp</a>${m.opPhone?`<a class="btn o" href="tel:+91${esc(m.opPhone)}">Call operator</a>`:""}<button type="button" data-book="${esc(m.id)}">Book</button></div>`)}
+
+function needDb(){if(!sb||!uid){toast(sb?"Still connecting, try again in a moment.":"Not connected to the database yet.");return false}return true}
+function book(m){if(m.sample){toast("This is a sample listing. Book a real machine to send a request.");return}
+if(!needDb())return;const t=dkey(today());const saved=ls.get("mh_me",{});
+open("Book "+m.model,`<form id="bf" style="display:grid;gap:12px">
+<div class="meta">${money(m)} · ${esc(m.city)} · Owner ${esc(m.owner)}</div>${extrasTxt(m)}
+<label>Your name<input name="name" value="${esc(saved.name||"")}" required></label><label>Mobile number<input name="phone" value="${esc(saved.phone||"")}" type="tel" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits" required></label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>From<input name="from" type="date" min="${t}" value="${t}" required></label><label>To<input name="to" type="date" min="${t}" value="${t}" required></label></div>
+<label>Work site address<input name="site" placeholder="Village, mandal, landmark" required></label><label>Work details<textarea name="work" rows="2" placeholder="e.g. foundation digging, about 6 hours"></textarea></label>
+<p class="meta" id="berr" style="color:var(--acc)"></p><button type="submit" id="bsend">Send booking request · బుక్ చేయండి</button>
+<p class="note">The owner sees your request in My requests and confirms by phone. No payment is taken.</p></form>`);
+$("bf").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.to<f.from){$("berr").textContent="End date must be on or after the start date.";return}
+const clash=range(f.from,f.to).find(d=>busyDates(m).has(d));if(clash){$("berr").textContent="Machine is already booked on "+new Date(clash+"T00:00").toLocaleDateString('en-IN')+". Pick other dates.";return}
+$("bsend").disabled=true;ls.set("mh_me",{name:f.name,phone:f.phone});
+const {error}=await sb.from("bookings").insert({machine_id:m.id,name:f.name,phone:f.phone,from_date:f.from,to_date:f.to,site:f.site,work:f.work||null});
+if(error){$("bsend").disabled=false;$("berr").textContent="Could not send: "+error.message;return}
+const msg=`New booking request on MachineMitra\nMachine: ${m.model}\nDates: ${f.from} to ${f.to}\nSite: ${f.site}${f.work?"\nWork: "+f.work:""}\nName: ${f.name}\nPhone: ${f.phone}`;
+open("Request sent",`<p>Your request is saved. Send it to <strong>${esc(m.owner)}</strong> on WhatsApp too, so they see it at once.</p><div class="acts"><a class="btn g" href="${waTo(m.phone,msg)}" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn k" href="tel:+91${esc(m.phone)}">Call owner</a></div>`);loadBookings()}}
+
+document.addEventListener("click",async e=>{
+const ws=e.target.closest("[data-ws]"),we=e.target.closest("[data-we]");
+if(ws){ws.disabled=true;const {error}=await sb.from("bookings").update({work_start:new Date().toISOString()}).eq("id",ws.dataset.ws);if(error){toast("Could not save: "+error.message);ws.disabled=false;return}await loadBookings();const r=bookings.find(x=>x.id==ws.dataset.ws),m=byId(r.machine_id);
+open("Work started",`<p>Work start time saved. Tell the customer on WhatsApp:</p><div class="acts"><a class="btn g" href="${waTo(r.phone,ownerMsg(r,m))}" target="_blank" rel="noopener">Send on WhatsApp</a></div>`);return}
+if(we){sheetForm(bookings.find(x=>x.id==we.dataset.we));return}
+const tl=e.target.closest("[data-tlink]"),ts=e.target.closest("[data-tself]"),tr=e.target.closest("[data-track]"),ra=e.target.closest("[data-rate]");
+if(tl||ts){const r=bookings.find(x=>x.id==(tl||ts).dataset[tl?"tlink":"tself"]);const link=await tripLink(r);if(!link)return;
+if(ts){location.href=link;return}const m=byId(r.machine_id);const to=(m&&m.opPhone)||"";
+open("Live location link",`<p>Send this link to the operator. When they open it and tap <strong>Start trip</strong>, the customer sees the machine on a map.</p><input id="tl" value="${esc(link)}" readonly><div class="acts"><a class="btn g" href="https://wa.me/${to?"91"+esc(to):""}?text=${encodeURIComponent("MachineMitra trip for "+(m?m.model:"")+" to "+r.site+". Open this link and tap Start trip: "+link)}" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" id="tlc">Copy link</button></div>`);
+$("tlc").onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("Link copied")}catch(err){$("tl").select();toast("Select and copy the link")}};return}
+if(tr){showMap(tr.dataset.track);return}
+if(ra){rate(bookings.find(x=>x.id==ra.dataset.rate));return}
+const v=e.target.closest("[data-view]"),b=e.target.closest("[data-book]"),s=e.target.closest("[data-st]"),del=e.target.closest("[data-del]");
+if(v)details(byId(v.dataset.view));if(b)book(byId(b.dataset.book));
+if(s){s.disabled=true;const r=bookings.find(x=>x.id==s.dataset.id),st=s.dataset.st;
+if(st=="Accepted"){const m=machines.find(x=>x.id==r.machine_id),days=range(r.from_date,r.to_date);const {error}=await sb.from("machines").update({busy:[...new Set([...(m?.busy||[]),...days])].sort()}).eq("id",r.machine_id);if(error){toast("Could not update: "+error.message);s.disabled=false;return}}
+const {error}=await sb.from("bookings").update({status:st}).eq("id",r.id);if(error){toast("Could not update: "+error.message);s.disabled=false;return}
+toast("Request "+st.toLowerCase()+". Call the customer to confirm.");await loadMachines();loadBookings()}
+if(del){if(del.dataset.sure!="1"){del.dataset.sure="1";del.textContent="Tap again to remove";return}
+const m=machines.find(x=>x.id==del.dataset.del);const {error}=await sb.from("machines").delete().eq("id",m.id);if(error){toast("Could not remove: "+error.message);return}
+const paths=(m.pics||[]).map(u=>u.split("/object/public/photos/")[1]).filter(Boolean);if(paths.length)sb.storage.from("photos").remove(paths);
+toast("Listing removed");await loadMachines();loadBookings()}});
+
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"};
+function tripLine(r){if(r.trip=="started"&&r.live_at)return `<div class="live">Machine on the way · location updated ${ago(r.live_at)}</div>`;if(r.trip=="reached")return `<div class="live">Machine reached the site</div>`;return ""}
+function reqHtml(r,asOwner){const m=byId(r.machine_id);const rated=ratings.some(x=>x.booking_id==r.id);const acc=r.status=="Accepted";return `<div class="req"><div><strong>${esc(m?m.model:"Machine")}</strong> · <span class="st ${esc(r.status)}">${esc(r.status)}</span></div>
+<div class="meta">${asOwner?esc(r.name)+" · "+esc(r.phone)+" · ":"Owner "+esc(m?m.owner+" · "+m.phone:"")+" · "}${esc(r.from_date)} to ${esc(r.to_date)}</div><div>${esc(r.site)}${r.work?" · "+esc(r.work):""}</div>${acc?tripLine(r):""}
+${asOwner&&r.status=="Pending"?`<div class="acts"><button type="button" data-st="Accepted" data-id="${esc(r.id)}">Accept</button><button type="button" class="btn o" data-st="Declined" data-id="${esc(r.id)}">Decline</button><a class="btn k" href="tel:+91${esc(r.phone)}">Call customer</a></div>`:""}
+${acc?sheetHtml(r,m):""}
+${asOwner&&acc?`<div class="acts">${!r.work_start?`<button type="button" data-ws="${esc(r.id)}">Work started</button>`:""}${r.work_start&&!r.work_end?`<button type="button" data-we="${esc(r.id)}">Work finished · fill work sheet</button>`:""}${r.work_end?`<button type="button" class="btn o" data-we="${esc(r.id)}">Edit work sheet</button>`:""}<a class="btn g" href="${waTo(r.phone,ownerMsg(r,m))}" target="_blank" rel="noopener">WhatsApp customer</a></div>`:""}
+${asOwner&&acc&&r.trip!="reached"&&!r.work_end?`<div class="acts"><button type="button" class="btn k" data-tlink="${esc(r.id)}">Send live location link to operator</button><button type="button" class="btn o" data-tself="${esc(r.id)}">Share from this phone</button></div>`:""}
+${!asOwner&&m?`<div class="acts"><a class="btn g" href="${waTo(m.phone,custMsg(r,m))}" target="_blank" rel="noopener">WhatsApp owner</a><a class="btn k" href="tel:+91${esc(m.phone)}">Call owner</a>${m.opPhone?`<a class="btn o" href="tel:+91${esc(m.opPhone)}">Call operator</a>`:""}${acc&&r.live_lat!=null?`<button type="button" class="btn g" data-track="${esc(r.id)}">Track on map</button>`:""}${acc&&!rated&&r.from_date<=dkey(today())?`<button type="button" data-rate="${esc(r.id)}">Rate</button>`:""}</div>`:""}</div>`}
+function renderOwner(){const mine=machines.filter(m=>m.owner_id==uid),mineIds=new Set(mine.map(m=>m.id));$("earn").innerHTML=sb&&ready?earnings():"";
+const inc=bookings.filter(b=>mineIds.has(b.machine_id)),sent=bookings.filter(b=>b.customer_id==uid);
+const off=!sb?"Not connected to the database yet.":!ready?"Loading…":"";
+$("reqs").innerHTML=off?`<p class="meta">${off}</p>`:inc.length?inc.map(r=>reqHtml(r,true)).join(''):`<p class="meta">No requests yet. When a customer books one of your machines it shows here.</p>`;
+$("sent").innerHTML=off?"":sent.length?sent.map(r=>reqHtml(r,false)).join(''):`<p class="meta">You have not sent any booking requests from this phone.</p>`;
+$("mine").innerHTML=off?"":mine.length?`<div class="grid">${mine.map(m=>`<article class="card"><div class="ph">${photo(m)}</div><div class="cb"><h3>${esc(m.model)}</h3><div class="price">${money(m)}</div><div class="meta">${esc(m.city)}</div><div class="acts"><button type="button" class="btn k" data-view="${esc(m.id)}">View</button><button type="button" class="btn o" data-del="${esc(m.id)}">Remove</button></div></div></article>`).join('')}</div>`:`<p class="meta">You have not listed a machine from this phone yet. <a href="#list">List one now</a>.</p>`}
+
+let pics=[];
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(b=>res(b?{blob:b,url:URL.createObjectURL(b)}:null),"image/jpeg",.75)};i.onerror=()=>res(null);i.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+$("pics").onchange=async e=>{pics=(await Promise.all([...e.target.files].slice(0,4).map(shrink))).filter(Boolean);$("thumbs").innerHTML=pics.map(p=>`<img src="${p.url}" alt="">`).join('')};
+$("lf").onsubmit=async e=>{e.preventDefault();if(!needDb())return;const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;const old=btn.textContent;
+try{const f=Object.fromEntries(new FormData(e.target));const urls=[];
+for(const [i,p] of pics.entries()){btn.textContent=`Uploading photo ${i+1} of ${pics.length}…`;const path=`${uid}/${Date.now()}-${i}.jpg`;const {error}=await sb.storage.from("photos").upload(path,p.blob,{contentType:"image/jpeg"});if(error)throw error;urls.push(sb.storage.from("photos").getPublicUrl(path).data.publicUrl)}
+btn.textContent="Saving…";
+const {error}=await sb.from("machines").insert({type:f.type,model:f.model,price:+f.price,unit:f.unit,...(()=>{const p=fpick.get();return {city:p.place,state:p.state||null,district:p.district||null,lat:p.lat,lng:p.lng}})(),area:f.area||null,owner_name:f.owner,phone:f.phone,year:f.year?+f.year:null,operator:f.op,diesel_by:f.diesel_by,batta:f.batta?+f.batta:null,op_name:f.op_name||null,op_phone:f.op_phone||null,descr:f.desc||null,pics:urls});if(error)throw error;
+e.target.reset();pics=[];$("thumbs").innerHTML="";setLoc(fpick.get());spick.set(LOC);cat="All";[...$("chips").children].forEach(x=>x.classList.toggle("on",x.dataset.c=="All"));
+await loadMachines();toast("Listed! Customers near "+LOC.place+" can now find it.");location.hash="search"}
+catch(err){toast("Could not save: "+(err.message||err))}finally{btn.disabled=false;btn.textContent=old}};
+
+async function loadMachines(){const {data,error}=await sb.from("machines").select("*").order("created_at",{ascending:false}).limit(1000);if(error){banner("Could not load machines: "+error.message);return}machines=data.map(fromRow);ready=true;banner("");render();renderOwner()}
+async function loadRatings(){const {data,error}=await sb.from("ratings").select("booking_id,machine_id,machine_stars,operator_stars,op_name,comment,created_at").order("created_at",{ascending:false}).limit(2000);if(!error){ratings=data;render();renderOwner()}}
+async function loadBookings(){if(!uid)return;const {data,error}=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(500);if(!error){bookings=data;renderOwner()}}
+
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function mStats(id){const r=ratings.filter(x=>x.machine_id==id).map(x=>x.machine_stars);return {n:r.length,a:avg(r)}}
+function oStats(m){const key=(m.opName||"").trim().toLowerCase();if(!key)return {n:0,a:0};const ids=new Set(all().filter(x=>x.owner_id&&x.owner_id==m.owner_id).map(x=>x.id));const r=ratings.filter(x=>ids.has(x.machine_id)&&(x.op_name||"").trim().toLowerCase()==key).map(x=>x.operator_stars);return {n:r.length,a:avg(r)}}
+const starTxt=st=>st.n?`<span class="stars">★ ${st.a.toFixed(1)}</span> (${st.n} rating${st.n==1?"":"s"})`:`<span class="meta">No ratings yet</span>`;
+function reviews(m){const r=ratings.filter(x=>x.machine_id==m.id&&x.comment).slice(0,5);return r.length?`<div><strong>Reviews</strong>${r.map(x=>`<div class="meta">★${x.machine_stars} · ${esc(x.comment)}</div>`).join('')}</div>`:""}
+const TRIP=(()=>{const p=new URLSearchParams(location.search);return p.get("trip")&&p.get("k")?{id:p.get("trip"),k:p.get("k")}:null})();
+async function tripLink(r){let k=r.track_key;if(!k){k=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");const {error}=await sb.from("bookings").update({track_key:k}).eq("id",r.id);if(error){toast("Could not make link: "+error.message);return null}r.track_key=k}
+return location.origin+location.pathname+"?trip="+encodeURIComponent(r.id)+"&k="+k}
+let mapState=null;
+function showMap(id){const r=bookings.find(x=>x.id==id);if(!r||r.live_lat==null)return;const m=byId(r.machine_id);
+open("Track "+(m?m.model:"machine"),`<div id="tstat"></div><div id="map"></div><a class="btn k" id="gmap" target="_blank" rel="noopener">Open in Google Maps</a><p class="note">Updates every 20 seconds while the operator keeps their page open.</p>`);
+if(window.L){const map=L.map("map").setView([r.live_lat,r.live_lng],14);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);const mk=L.circleMarker([r.live_lat,r.live_lng],{radius:10,color:"#141414",fillColor:"#ffc20e",fillOpacity:1,weight:3}).addTo(map);mapState={id,map,mk}}else{$("map").style.display="none";mapState={id}}
+updMap()}
+function updMap(){if(!mapState||!dlg.open)return;const r=bookings.find(x=>x.id==mapState.id);if(!r||r.live_lat==null)return;$("tstat").innerHTML=tripLine(r);$("gmap").href=`https://www.google.com/maps?q=${+r.live_lat},${+r.live_lng}`;if(mapState.mk){mapState.mk.setLatLng([r.live_lat,r.live_lng]);mapState.map.panTo([r.live_lat,r.live_lng])}}
+dlg.addEventListener("close",()=>{if(mapState&&mapState.map)mapState.map.remove();mapState=null});
+setInterval(()=>{if(uid&&!TRIP&&(location.hash=="#owner"||mapState))loadBookings().then(updMap)},20000);
+function rate(r){const m=byId(r.machine_id);const sel={m:0,o:0};const pick=k=>`<div class="pick" data-k="${k}">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stars">★</button>`).join('')}</div>`;
+open("Rate "+(m?m.model:"machine"),`<form id="rf" style="display:grid;gap:12px"><div><strong>Machine</strong>${pick("m")}</div>${m&&m.opName?`<div><strong>Operator: ${esc(m.opName)}</strong>${pick("o")}</div>`:""}<label>Comment (optional)<textarea name="c" rows="2" maxlength="300" placeholder="How was the work?"></textarea></label><p class="meta" id="rerr" style="color:var(--acc)"></p><button type="submit">Submit rating</button></form>`);
+$("rf").querySelectorAll(".pick").forEach(p=>p.onclick=e=>{const b=e.target.closest("button");if(!b)return;sel[p.dataset.k]=+b.dataset.n;[...p.children].forEach(x=>x.classList.toggle("on",+x.dataset.n<=sel[p.dataset.k]))});
+$("rf").onsubmit=async e=>{e.preventDefault();if(!sel.m){$("rerr").textContent="Tap the stars for the machine.";return}const hasOp=m&&m.opName;if(hasOp&&!sel.o){$("rerr").textContent="Tap the stars for the operator.";return}
+const {error}=await sb.from("ratings").insert({booking_id:r.id,machine_id:r.machine_id,machine_stars:sel.m,operator_stars:hasOp?sel.o:sel.m,op_name:hasOp?m.opName:null,comment:new FormData(e.target).get("c")||null});
+if(error){$("rerr").textContent="Could not save: "+error.message;return}dlg.close();toast("Thank you for rating!");loadRatings()}}
+async function tripPage(){const box=$("trip");box.innerHTML=`<p class="meta">Loading trip…</p>`;const {data,error}=await sb.rpc("get_trip",{bid:TRIP.id,k:TRIP.k});
+if(error||!data){box.innerHTML=`<p>This link is not valid. Ask the owner to send it again.</p>`;return}
+box.innerHTML=`<div class="req"><div><strong>${esc(data.model)}</strong></div><div>Site: ${esc(data.site)}</div><div class="meta">Customer ${esc(data.name)} · ${esc(data.phone)} · from ${esc(data.from)}</div><div class="acts"><a class="btn k" href="tel:+91${esc(data.phone)}">Call customer</a><a class="btn o" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.site)}" target="_blank" rel="noopener">Site on map</a></div></div>
+<div id="tst" class="meta" style="margin:12px 0"></div><button type="button" class="big" id="tgo">Start trip · share live location</button><p></p><button type="button" class="big btn g" id="tend" style="display:none">Reached site · stop sharing</button>
+<div class="acts" style="margin-top:12px"><button type="button" class="btn k big" id="wst">Work started</button><button type="button" class="btn k big" id="wen">Work finished</button></div><p class="meta" id="wstat"></p><p class="note">Keep this page open and the screen on while driving. If you close it, the customer stops seeing new locations. పేజీ మూసివేయకండి.</p>`;
+let watch=null,last=0,lock=null;const st=t=>$("tst").textContent=t;
+const wset=d=>{$("wstat").textContent=(d.work_start?"Work started "+tfmt(d.work_start):"")+(d.work_end?" · finished "+tfmt(d.work_end):"");$("wst").style.display=d.work_start?"none":"";$("wen").style.display=d.work_start&&!d.work_end?"":"none"};wset(data);
+const mark=async what=>{const {error}=await sb.rpc("work_mark",{bid:TRIP.id,k:TRIP.k,what});if(error){toast("Could not save: "+error.message);return}if(what=="start")data.work_start=new Date().toISOString();else data.work_end=new Date().toISOString();wset(data);toast(what=="start"?"Work start saved. Owner and customer can see it.":"Work finish saved. The owner will send the bill.")};
+$("wst").onclick=()=>mark("start");$("wen").onclick=()=>mark("end");
+$("tgo").onclick=async()=>{if(!navigator.geolocation){st("This phone cannot share location.");return}
+try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
+watch=navigator.geolocation.watchPosition(async p=>{if(Date.now()-last<15000)return;last=Date.now();const {error}=await sb.rpc("share_location",{bid:TRIP.id,k:TRIP.k,lat:p.coords.latitude,lng:p.coords.longitude,st:"started"});st(error?"Could not send: "+error.message:"Sharing · last sent "+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))},
+err=>st(err.code==1?"Location permission denied. Allow location for this site in browser settings.":"Waiting for GPS…"),{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+$("tgo").style.display="none";$("tend").style.display="";st("Getting location…")};
+$("tend").onclick=async()=>{if(watch!=null)navigator.geolocation.clearWatch(watch);try{lock&&lock.release()}catch(e){}const p=await new Promise(res=>navigator.geolocation.getCurrentPosition(res,()=>res(null),{timeout:10000}));
+await sb.rpc("share_location",{bid:TRIP.id,k:TRIP.k,lat:p?p.coords.latitude:null,lng:p?p.coords.longitude:null,st:"reached"});$("tend").style.display="none";st("Trip finished. Thank you!")}}
+
+const rs=n=>"₹"+Math.round(+n||0).toLocaleString('en-IN');
+const tfmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):"-";
+const dtl=t=>{const d=t?new Date(t):new Date();const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+function calc(r){const amt=(+r.qty||0)*(+r.rate||0),tot=amt+(+r.extra||0)+(+r.batta||0);return {amt,tot,bal:tot-(+r.advance||0)}}
+function sheetHtml(r,m){if(!r.work_start)return "";const c=calc(r);return `<div class="sheet"><div><b>Work sheet</b></div><div>Started: ${esc(tfmt(r.work_start))}</div><div>Finished: ${r.work_end?esc(tfmt(r.work_end)):"in progress"}</div>${r.qty!=null?`<div>Work: ${esc(r.qty)} ${esc(m?m.unit:"")} × ${rs(r.rate)} = ${rs(c.amt)}</div>${+r.extra?`<div>Extra: ${rs(r.extra)}</div>`:""}${+r.batta?`<div>Operator batta: ${rs(r.batta)}</div>`:""}<div><b>Total: ${rs(c.tot)}</b> · Paid: ${rs(r.advance)} · <b>Balance: ${rs(c.bal)}</b></div><div>Payment: ${esc(r.pay_mode||"Pending")}</div>${r.sheet_note?`<div class="meta">${esc(r.sheet_note)}</div>`:""}`:""}</div>`}
+function report(r,m){const c=calc(r);return `MachineMitra work report\nMachine: ${m?m.model:""}\nSite: ${r.site}\nStarted: ${tfmt(r.work_start)}\nFinished: ${tfmt(r.work_end)}\nWork: ${r.qty??"-"} ${m?m.unit:""} x ${rs(r.rate)} = ${rs(c.amt)}${+r.extra?"\nExtra charges: "+rs(r.extra):""}${+r.batta?"\nOperator batta: "+rs(r.batta):""}${m&&m.dieselBy?"\nDiesel by: "+m.dieselBy:""}\nTotal: ${rs(c.tot)}\nPaid: ${rs(r.advance)}\nBalance: ${rs(c.bal)}\nPayment: ${r.pay_mode||"Pending"}${r.sheet_note?"\nNote: "+r.sheet_note:""}`}
+function ownerMsg(r,m){const mm=m?m.model:"machine";if(r.work_end&&r.qty!=null)return report(r,m);if(r.work_start)return `MachineMitra: work started with ${mm} at ${r.site} on ${tfmt(r.work_start)}.`;return `MachineMitra: your booking for ${mm} from ${r.from_date} to ${r.to_date} at ${r.site} is confirmed.${m&&m.opName?" Operator: "+m.opName+(m.opPhone?" ("+m.opPhone+")":""):""}`}
+function custMsg(r,m){if(r.work_end&&r.qty!=null)return report(r,m)+"\nReceived the report. Thank you.";return `MachineMitra booking: ${m?m.model:""}, ${r.from_date} to ${r.to_date}, site ${r.site}. Name ${r.name}, phone ${r.phone}. Status: ${r.status}.`}
+function sheetForm(r){const m=byId(r.machine_id);const unit=m?m.unit:"hour";
+const st=r.work_start||new Date().toISOString(),en=r.work_end||new Date().toISOString();
+const auto=(a,b)=>{const h=(new Date(b)-new Date(a))/3600000;return unit=="hour"?Math.max(0,Math.round(h*2)/2):unit=="day"?Math.max(1,Math.ceil(h/24)):1};
+open("Work sheet · "+(m?m.model:""),`<form id="sf" style="display:grid;gap:12px">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Work started<input name="ws" type="datetime-local" value="${dtl(st)}" required></label><label>Work finished<input name="we" type="datetime-local" value="${dtl(en)}" required></label></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Total ${esc(unit)}s<input name="qty" type="number" step="0.5" min="0" value="${esc(r.qty??auto(st,en))}" required></label><label>Rate per ${esc(unit)} (₹)<input name="rate" type="number" min="0" value="${esc(r.rate??(m?m.price:0))}" required></label></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Extra charges (₹)<input name="extra" type="number" min="0" value="${esc(r.extra??0)}" placeholder="Diesel, transport"></label><label>Amount paid (₹)<input name="advance" type="number" min="0" value="${esc(r.advance??0)}"></label></div>
+<label>Operator batta (₹)<input name="batta" type="number" min="0" value="${esc(r.batta??((+(m&&m.batta)||0)*Math.max(1,Math.round((new Date(en)-new Date(st))/86400000)+1)))}"></label>
+<label>Payment<select name="pay"><option value="Pending">Pending</option><option value="Cash received">Cash received</option><option value="UPI received">UPI received</option><option value="Part paid">Part paid</option></select></label>
+<label>Note<input name="note" value="${esc(r.sheet_note||"")}" placeholder="e.g. diesel by customer"></label>
+<div class="sheet" id="stot"></div><p class="meta" id="serr" style="color:var(--acc)"></p><button type="submit">Save work sheet</button></form>`);
+const f=$("sf");if(r.pay_mode)f.elements.pay.value=r.pay_mode;
+const upd=()=>{const c=calc({qty:f.elements.qty.value,rate:f.elements.rate.value,extra:f.elements.extra.value,batta:f.elements.batta.value,advance:f.elements.advance.value});$("stot").innerHTML=`<div><b>Total: ${rs(c.tot)}</b></div><div>Balance to pay: <b>${rs(c.bal)}</b></div>`};
+f.oninput=e=>{if(e.target.name=="ws"||e.target.name=="we")f.elements.qty.value=auto(f.elements.ws.value,f.elements.we.value);upd()};upd();
+f.onsubmit=async e=>{e.preventDefault();if(f.elements.we.value<f.elements.ws.value){$("serr").textContent="Finish time is before start time.";return}
+const {error}=await sb.from("bookings").update({work_start:new Date(f.elements.ws.value).toISOString(),work_end:new Date(f.elements.we.value).toISOString(),qty:+f.elements.qty.value,rate:+f.elements.rate.value,extra:+f.elements.extra.value||0,batta:+f.elements.batta.value||0,advance:+f.elements.advance.value||0,pay_mode:f.elements.pay.value,sheet_note:f.elements.note.value||null}).eq("id",r.id);
+if(error){$("serr").textContent="Could not save: "+error.message;return}await loadBookings();const nr=bookings.find(x=>x.id==r.id);
+open("Work report",`<pre style="white-space:pre-wrap;font:15px Barlow,sans-serif;margin:0">${esc(report(nr,m))}</pre><div class="acts"><a class="btn g" href="${waTo(nr.phone,report(nr,m))}" target="_blank" rel="noopener">Send report to customer</a><button type="button" id="rcp">Copy</button></div>`);
+$("rcp").onclick=async()=>{try{await navigator.clipboard.writeText(report(nr,m));toast("Report copied")}catch(err){toast("Could not copy")}}}}
+
+const FEST=[["2026-12-25","Merry Christmas","star"],["2027-01-01","Happy New Year","star"],["2027-01-14","Happy Bhogi","kite"],["2027-01-15","Happy Sankranti · సంక్రాంతి శుభాకాంక్షలు","kite"],["2027-01-16","Happy Kanuma","kite"],["2027-01-26","Happy Republic Day","flag"],["2027-03-06","Maha Shivaratri","diya"],["2027-03-10","Eid Mubarak","moon"],["2027-03-23","Happy Holi","holi"],["2027-04-07","Happy Ugadi · ఉగాది శుభాకాంక్షలు","mango"],["2027-04-15","Sri Rama Navami","diya"],["2027-05-17","Eid Mubarak","moon"],["2027-06-02","Telangana Formation Day","flag"],["2027-08-02","Happy Bonalu","diya"],["2027-08-15","Happy Independence Day","flag"],["2027-08-26","Happy Krishnashtami","diya"],["2027-09-04","Happy Vinayaka Chavithi","diya"],["2027-10-02","Gandhi Jayanthi","flag"],["2027-10-07","Happy Bathukamma · బతుకమ్మ","flowers"],["2027-10-09","Happy Dasara · దసరా శుభాకాంక్షలు","diya"],["2027-10-29","Happy Deepavali · దీపావళి శుభాకాంక్షలు","diya"],["2027-12-25","Merry Christmas","star"]];
+const DECO={star:`<path d="M14 2l3.5 7.5 8 .8-6 5.4 1.8 8-7.3-4.2-7.3 4.2 1.8-8-6-5.4 8-.8z" fill="#ffc20e"/>`,kite:`<path d="M14 1l10 11-10 11L4 12z" fill="#e2391b"/><path d="M14 1v22M4 12h20" stroke="#fff" stroke-width="1.5"/><path d="M14 23c-2 2 2 3 0 5" stroke="#ffc20e" stroke-width="1.5" fill="none"/>`,flag:`<rect x="3" y="4" width="2" height="22" fill="#ccc"/><rect x="5" y="4" width="20" height="5" fill="#ff9933"/><rect x="5" y="9" width="20" height="5" fill="#fff"/><rect x="5" y="14" width="20" height="5" fill="#138808"/><circle cx="15" cy="11.5" r="2" fill="none" stroke="#000080"/>`,diya:`<path d="M14 3c3 4 3 7 0 9-3-2-3-5 0-9z" fill="#ffb300"/><path d="M3 15h22c-1 6-6 9-11 9S4 21 3 15z" fill="#e2391b"/>`,moon:`<path d="M18 3a11 11 0 1 0 7 19A9 9 0 0 1 18 3z" fill="#ffc20e"/>`,holi:`<circle cx="9" cy="10" r="6" fill="#e91e63"/><circle cx="19" cy="9" r="6" fill="#ffc20e"/><circle cx="14" cy="19" r="6" fill="#2196f3"/>`,mango:`<path d="M2 6c6 2 18 2 24 0" stroke="#1f8a4c" stroke-width="2" fill="none"/>${[5,11,17,23].map(x=>`<path d="M${x} 7c-2 5 0 9 0 9s2-4 0-9z" fill="#1f8a4c"/>`).join('')}`,flowers:`<path d="M6 26h16l-2-5H8zM8 21h12l-2-5h-8zM10 16h8l-2-5h-4z" fill="#e91e63"/><path d="M10 16h8M8 21h12" stroke="#ffc20e" stroke-width="2"/><circle cx="14" cy="8" r="3" fill="#ffc20e"/>`};
+function festival(){const t=today();const f=FEST.find(([d])=>{const x=new Date(d+"T00:00");return t>=addD(x,-1)&&t<=x});if(!f)return;$("fest").innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true">${DECO[f[2]]}</svg><span>${esc(f[1])}</span>`}
+
+const SKILLS=["Hydraulic","Engine","Gearbox","Electrical","Welding","Painter","Glass worker","Tyres","Denting","AC","Other"];
+let mechs=[],mcat="All";
+async function loadMechs(){if(!sb)return;const {data,error}=await sb.from("mechanics").select("*").order("created_at",{ascending:false}).limit(1000);if(!error){mechs=data;renderMechs()}}
+function renderMechs(){const me=meArr(),r=+$("mrad").value;const list=mechs.map(k=>[k,dist(me,k)]).filter(([k,d])=>d<=r&&(mcat=="All"||(k.skills||[]).includes(mcat))).sort((a,b)=>a[1]-b[1]);
+$("mcount").textContent=`${list.length} mechanic${list.length==1?"":"s"} near ${me[0]}`;
+$("mresults").innerHTML=list.length?list.map(([k,d])=>{const pic=safeUrl(k.pic);return `<article class="card"><div class="ph" style="aspect-ratio:16/7">${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:`<svg viewBox="0 0 64 64" style="width:30%"><path d="M44 6a14 14 0 0 0-17 18L6 45a6 6 0 0 0 9 9l21-21A14 14 0 0 0 54 16l-8 8-8-2-2-8z" fill="#ffc20e" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>`}<span class="dist">${d<1?"Same town":Math.round(d)+" km"}</span></div>
+<div class="cb"><div class="meta">${(k.skills||[]).map(esc).join(" · ")}</div><h3>${esc(k.name)}</h3>${k.machines?`<div>Works on: ${esc(k.machines)}</div>`:""}<div class="meta">${esc(placeTxt(k))}${k.experience?" · "+esc(k.experience)+" yrs experience":""}${k.charges?" · "+esc(k.charges):""}</div>${k.descr?`<div class="meta">${esc(k.descr)}</div>`:""}
+<div class="acts"><a class="btn k" href="tel:+91${esc(k.phone)}">Call ${esc(k.phone)}</a><a class="btn g" href="${waTo(k.phone,"Hi, I found you on MachineMitra. I need a mechanic.")}" target="_blank" rel="noopener">WhatsApp</a>${k.owner_id==uid?`<button type="button" class="btn o" data-mdel="${esc(k.id)}">Remove</button>`:""}</div></div></article>`}).join(''):`<div class="empty">${sb?"No mechanics registered here yet. Mechanics can tap Register as mechanic.":"Not connected to the database yet."}</div>`}
+const mpick=makePicker($("mpick"),LOC,v=>{setLoc(v);spick.set(v);render();renderMechs()});$("mrad").onchange=renderMechs;
+$("mchips").innerHTML=["All",...SKILLS].map(t=>`<button type="button" data-c="${t}" class="${t=="All"?"on":""}">${t}</button>`).join('');
+$("mchips").onclick=e=>{const b=e.target.closest("button");if(!b)return;mcat=b.dataset.c;[...$("mchips").children].forEach(x=>x.classList.toggle("on",x==b));renderMechs()};
+document.addEventListener("click",async e=>{const md=e.target.closest("[data-mdel]");if(!md)return;if(md.dataset.sure!="1"){md.dataset.sure="1";md.textContent="Tap again to remove";return}const {error}=await sb.from("mechanics").delete().eq("id",md.dataset.mdel);if(error){toast("Could not remove: "+error.message);return}toast("Removed");loadMechs()});
+$("mreg").onclick=()=>{if(!needDb())return;open("Register as mechanic",`<form id="kf" style="display:grid;gap:12px">
+<label>Your name<input name="name" required></label><label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 digits" required></label>
+<div><strong>Your skills</strong><div class="chips" style="flex-wrap:wrap;padding-top:6px">${SKILLS.map(t=>`<label style="display:flex;gap:6px;align-items:center;font-weight:500;background:var(--soft);border:1px solid var(--line);border-radius:30px;padding:6px 12px;min-height:44px"><input type="checkbox" name="skills" value="${t}" style="width:20px;min-height:20px">${t}</label>`).join('')}</div></div>
+<label>Machines you repair<input name="machines" placeholder="e.g. JCB 3DX, Tata Hitachi, tippers"></label>
+<div><div class="lbl">Your location</div><div id="kpick"></div></div><label>Area<input name="area"></label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Experience (years)<input name="exp" type="number" min="0" max="60"></label><label>Charges<input name="charges" placeholder="e.g. ₹800 per visit"></label></div>
+<label>About you<textarea name="descr" rows="2" placeholder="Site visits, 24 hours, own tools…"></textarea></label><label>Photo (optional)<input name="pic" type="file" accept="image/*"></label>
+<p class="meta" id="kerr" style="color:var(--acc)"></p><button type="submit">Register</button></form>`);
+const f=$("kf");const kpick=makePicker($("kpick"),LOC,null);f.onsubmit=async e=>{e.preventDefault();const skills=[...f.querySelectorAll("[name=skills]:checked")].map(x=>x.value);if(!skills.length){$("kerr").textContent="Choose at least one skill.";return}
+const btn=f.querySelector("button[type=submit]");btn.disabled=true;let pic=null;
+try{if(f.elements.pic.files[0]){const p=await shrink(f.elements.pic.files[0]);if(p){const path=`${uid}/mech-${Date.now()}.jpg`;const {error}=await sb.storage.from("photos").upload(path,p.blob,{contentType:"image/jpeg"});if(error)throw error;pic=sb.storage.from("photos").getPublicUrl(path).data.publicUrl}}
+const {error}=await sb.from("mechanics").insert({name:f.elements.name.value,phone:f.elements.phone.value,skills,machines:f.elements.machines.value||null,...(()=>{const p=kpick.get();return {city:p.place,state:p.state||null,district:p.district||null,lat:p.lat,lng:p.lng}})(),area:f.elements.area.value||null,experience:f.elements.exp.value?+f.elements.exp.value:null,charges:f.elements.charges.value||null,descr:f.elements.descr.value||null,pic});if(error)throw error;
+dlg.close();toast("Registered! Customers near "+kpick.get().place+" can now find you.");loadMechs()}catch(err){$("kerr").textContent="Could not save: "+(err.message||err);btn.disabled=false}}};
+
+async function loadVerified(){const {data,error}=await sb.from("verified_owners").select("phone");if(!error){verified=new Set(data.map(x=>x.phone));render()}}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(!f)return;e.stopPropagation();const id=f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);ls.set("mh_fav",[...favs]);f.textContent=favs.has(id)?"♥":"♡";toast(favs.has(id)?"Saved. Tick 'Saved ♥ only' to see your saved machines.":"Removed from saved")},true);
+$("urgent").onclick=()=>{const saved=ls.get("mh_me",{});open("Urgent: need a machine today",`<form id="uf" style="display:grid;gap:12px">
+<p class="te" style="font-size:15px;margin:0">ఈరోజే కావాలి — దగ్గరలో ఉన్న ఓనర్లకు WhatsApp పంపండి</p>
+<label>Machine type<select name="type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+<label>Work site<input name="site" placeholder="Village, mandal, landmark" required></label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Your name<input name="name" value="${esc(saved.name||"")}" required></label><label>Mobile<input name="phone" value="${esc(saved.phone||"")}" type="tel" inputmode="numeric" pattern="[0-9]{10}" required></label></div>
+<button type="submit">Show nearby owners</button></form><div id="ulist" style="display:grid;gap:8px"></div>`);
+$("uf").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));ls.set("mh_me",{name:f.name,phone:f.phone});const me=meArr();
+const list=machines.filter(m=>m.type==f.type&&!busyDates(m).has(dkey(today()))).map(m=>[m,dist(me,m)]).filter(([m,d])=>d<=150).sort((a,b)=>a[1]-b[1]).slice(0,15);
+const msg=`URGENT on MachineMitra: need ${f.type} TODAY at ${f.site} (near ${me[0]}). Name: ${f.name}, phone: ${f.phone}. Please reply if available.`;
+$("ulist").innerHTML=list.length?`<p class="meta">Tap each owner to send the message on WhatsApp:</p>`+list.map(([m,d])=>`<a class="btn g" href="${waTo(m.phone,msg)}" target="_blank" rel="noopener" style="justify-content:space-between"><span>${esc(m.owner)} · ${esc(m.model)}</span><span>${d<1?"same town":Math.round(d)+" km"}</span></a>`).join(''):`<p class="meta">No ${esc(f.type)} free today within 150 km of ${esc(me[0])}. Try another type, or change your location on the Find page.</p>`}};
+function earnings(){const mineIds=new Set(machines.filter(m=>m.owner_id==uid).map(m=>m.id));if(!mineIds.size)return "";const n=new Date(),mk=`${n.getFullYear()}-${n.getMonth()}`;
+const done=bookings.filter(b=>mineIds.has(b.machine_id)&&b.work_end&&b.qty!=null&&(()=>{const d=new Date(b.work_end);return `${d.getFullYear()}-${d.getMonth()}`==mk})());
+const units={};let tot=0,paid=0;done.forEach(b=>{const m=byId(b.machine_id),u=m?m.unit:"hour";units[u]=(units[u]||0)+(+b.qty||0);const c=calc(b);tot+=c.tot;paid+=Math.min(+b.advance||0,c.tot)});
+const work=Object.entries(units).map(([u,q])=>`${q} ${u}${q==1?"":"s"}`).join(", ")||"0";
+return `<h3 style="font-size:26px;margin:20px 0 0">My earnings · ${n.toLocaleString('en-IN',{month:'long'})}</h3><div class="earn"><div><b>${done.length}</b>jobs finished</div><div><b>${esc(work)}</b>work done</div><div><b>${rs(tot)}</b>total billed</div><div><b>${rs(paid)}</b>received</div><div><b>${rs(tot-paid)}</b>still to collect</div></div><p class="note">Counts jobs with a saved work sheet this month.</p>`}
+
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("inst").style.display=""});
+$("inst").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("inst").style.display="none"}};
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function route(){const v=TRIP?"trip":["search","list","mech","owner"].includes(location.hash.slice(1))?location.hash.slice(1):"search";document.querySelectorAll("section.v").forEach(s=>s.classList.toggle("on",s.id=="v-"+v));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));window.scrollTo(0,0);
+if(v=="owner"&&ready)loadBookings();if(v=="mech"){mpick.set(LOC);loadMechs()}if(v=="search")spick.set(LOC);if(v=="list")fpick.set(LOC);if(v=="search"&&ready)loadMachines()}
+const LANG=ls.get("mh_lang","en");
+const TE={"Find":"వెతకండి","List machine":"యంత్రం పెట్టండి","Mechanics":"మెకానిక్స్","My requests":"నా బుకింగ్స్","Install app":"యాప్ ఇన్‌స్టాల్",
+"Rent a JCB, Poclain, crane or tipper near you":"మీ దగ్గరలో JCB, పొక్లెయిన్, క్రేన్, టిప్పర్ అద్దెకు",
+"Pick your town, see machines sorted by distance, then call the owner or send a booking request.":"మీ ఊరు ఎంచుకోండి, దగ్గరలో ఉన్న యంత్రాలు చూడండి. ఓనర్‌కు కాల్ చేయండి లేదా బుకింగ్ పంపండి.",
+"Your location":"మీ ప్రాంతం","Within":"దూరం","Any distance":"ఎంత దూరమైనా","Search · వెతకండి":"వెతకండి","Need a machine today? Urgent":"ఈరోజే యంత్రం కావాలా? అర్జెంట్",
+"All":"అన్నీ","JCB / Backhoe":"JCB","Poclain / Excavator":"పొక్లెయిన్","Loader":"లోడర్","Crane":"క్రేన్","Tipper truck":"టిప్పర్ లారీ","Tractor":"ట్రాక్టర్","Road roller":"రోడ్ రోలర్","Dozer":"డోజర్",
+"Available today only":"ఈరోజు ఖాళీ ఉన్నవి మాత్రమే","Saved ♥ only":"సేవ్ చేసినవి ♥","Nearest first":"దగ్గర ఉన్నవి ముందు","Lowest price":"తక్కువ ధర ముందు","Best rating":"మంచి రేటింగ్ ముందు",
+"Available today":"ఈరోజు ఖాళీ","Busy today":"ఈరోజు బిజీ","Same town":"అదే ఊరు","same town":"అదే ఊరు","Sample":"నమూనా","Details":"వివరాలు","Book":"బుక్ చేయండి","No ratings yet":"ఇంకా రేటింగ్ లేదు","✓ Verified":"✓ ధృవీకరించబడింది",
+"/ hour":"/ గంట","/ day":"/ రోజు","/ trip":"/ ట్రిప్","/ month":"/ నెల","hour":"గంట","day":"రోజు","trip":"ట్రిప్","month":"నెల",
+"With operator":"ఆపరేటర్‌తో","Without operator":"ఆపరేటర్ లేకుండా","Owner":"ఓనర్","Customer":"కస్టమర్",
+"How it works":"ఎలా పనిచేస్తుంది","1. Owner lists a machine":"1. ఓనర్ యంత్రాన్ని పెడతారు","Photos, price per hour, day or trip, operator included or not, and the machine's town.":"ఫోటోలు, గంటకు / రోజుకు / ట్రిప్‌కు ధర, ఆపరేటర్ ఉన్నారా లేదా, యంత్రం ఉన్న ఊరు.",
+"2. Customer searches":"2. కస్టమర్ వెతుకుతారు","Choose a town and machine type. Nearest machines come first, with busy dates marked.":"ఊరు, యంత్రం రకం ఎంచుకోండి. దగ్గర ఉన్నవి ముందు వస్తాయి, బిజీ రోజులు కనిపిస్తాయి.",
+"3. Call or book":"3. కాల్ లేదా బుకింగ్","Call or WhatsApp the owner directly, or send a booking request with dates and site address.":"ఓనర్‌కు నేరుగా కాల్ లేదా వాట్సాప్ చేయండి, లేదా తేదీలు, సైట్ అడ్రస్‌తో బుకింగ్ పంపండి.",
+"4. Owner confirms":"4. ఓనర్ ఒప్పుకుంటారు","Owner accepts or declines in My requests. Accepted dates show as booked to everyone.":"ఓనర్ 'నా బుకింగ్స్'లో ఒప్పుకుంటారు లేదా వద్దంటారు. ఒప్పుకున్న రోజులు అందరికీ బుక్ అయినట్టు కనిపిస్తాయి.",
+"Trial version. Machines marked Sample are examples with made-up owners and numbers.":"ట్రయల్ వెర్షన్. 'నమూనా' అని ఉన్నవి ఉదాహరణలు మాత్రమే.",
+"List your machine":"మీ యంత్రాన్ని పెట్టండి","Machine type":"యంత్రం రకం","Model / make":"మోడల్ / కంపెనీ","Price (₹)":"ధర (₹)","Per":"ఒక్కో","Town / location":"ఊరు","Area or village":"ఏరియా / గ్రామం","Owner name":"ఓనర్ పేరు","Mobile number":"మొబైల్ నంబర్","Year":"సంవత్సరం","Operator":"ఆపరేటర్","Operator name":"ఆపరేటర్ పేరు","Operator mobile":"ఆపరేటర్ మొబైల్","Diesel paid by":"డీజిల్ ఎవరిది","Operator batta (₹ per day)":"ఆపరేటర్ బత్తా (రోజుకు ₹)","Photos (up to 4)":"ఫోటోలు (4 వరకు)","Publish listing · ప్రచురించండి":"ప్రచురించండి",
+"Your listing is linked to this phone. Use the same phone and browser to see requests and edit it.":"మీ యంత్రం ఈ ఫోన్‌కు లింక్ అవుతుంది. బుకింగ్స్ చూడటానికి ఇదే ఫోన్ వాడండి.",
+"My listings and requests":"నా యంత్రాలు, బుకింగ్స్","Requests for my machines":"నా యంత్రాలకు వచ్చిన బుకింగ్స్","Bookings I sent":"నేను పంపిన బుకింగ్స్","My machines":"నా యంత్రాలు",
+"No requests yet. When a customer books one of your machines it shows here.":"ఇంకా బుకింగ్స్ రాలేదు. కస్టమర్ బుక్ చేస్తే ఇక్కడ కనిపిస్తుంది.","You have not sent any booking requests from this phone.":"ఈ ఫోన్ నుండి ఇంకా బుకింగ్ పంపలేదు.",
+"Accept":"ఒప్పుకోండి","Decline":"వద్దు","Call customer":"కస్టమర్‌కు కాల్","Work started":"పని మొదలైంది","Work finished · fill work sheet":"పని అయిపోయింది · లెక్క రాయండి","Edit work sheet":"లెక్క మార్చండి","WhatsApp customer":"కస్టమర్‌కు వాట్సాప్",
+"Send live location link to operator":"ఆపరేటర్‌కు లొకేషన్ లింక్ పంపండి","Share from this phone":"ఈ ఫోన్ నుండి లొకేషన్","WhatsApp owner":"ఓనర్‌కు వాట్సాప్","Call owner":"ఓనర్‌కు కాల్","Call operator":"ఆపరేటర్‌కు కాల్","Track on map":"మ్యాప్‌లో చూడండి","Rate":"రేటింగ్ ఇవ్వండి","Remove":"తీసేయండి","View":"చూడండి",
+"Pending":"పెండింగ్","Accepted":"ఒప్పుకున్నారు","Declined":"వద్దన్నారు","Work sheet":"పని లెక్క","Cash received":"నగదు వచ్చింది","UPI received":"UPI వచ్చింది","Part paid":"కొంత వచ్చింది",
+"jobs finished":"పూర్తైన పనులు","work done":"చేసిన పని","total billed":"మొత్తం బిల్లు","received":"వచ్చింది","still to collect":"ఇంకా రావాలి",
+"Your name":"మీ పేరు","From":"నుండి","To":"వరకు","Work site address":"పని చేసే చోటు అడ్రస్","Work details":"పని వివరాలు","Send booking request · బుక్ చేయండి":"బుకింగ్ పంపండి","Request sent":"బుకింగ్ పంపారు","Send on WhatsApp":"వాట్సాప్‌లో పంపండి","Call":"కాల్","WhatsApp":"వాట్సాప్",
+"Next 4 weeks":"రాబోయే 4 వారాలు","Machine rating:":"యంత్రం రేటింగ్:","Owner:":"ఓనర్:","Operator:":"ఆపరేటర్:","Reviews":"అభిప్రాయాలు","Machine":"యంత్రం","Submit rating":"రేటింగ్ పంపండి","Comment (optional)":"అభిప్రాయం (ఇష్టమైతే)",
+"Find a mechanic":"మెకానిక్‌ను వెతకండి","Register as mechanic":"మెకానిక్‌గా చేరండి","Register":"చేరండి","Hydraulic":"హైడ్రాలిక్","Engine":"ఇంజిన్","Gearbox":"గేర్‌బాక్స్","Electrical":"ఎలక్ట్రికల్","Welding":"వెల్డింగ్","Painter":"పెయింటర్","Glass worker":"గ్లాస్ వర్కర్","Tyres":"టైర్లు","Denting":"డెంటింగ్","Other":"ఇతర","Your skills":"మీ పనులు","Machines you repair":"మీరు రిపేర్ చేసే యంత్రాలు","Town":"ఊరు","Area":"ఏరియా","Experience (years)":"అనుభవం (సంవత్సరాలు)","Charges":"ఛార్జీలు","About you":"మీ గురించి","Photo (optional)":"ఫోటో (ఇష్టమైతే)",
+"Urgent: need a machine today":"అర్జెంట్: ఈరోజే యంత్రం కావాలి","Work site":"పని చేసే చోటు","Mobile":"మొబైల్","Show nearby owners":"దగ్గరలో ఉన్న ఓనర్లను చూపించు","Tap each owner to send the message on WhatsApp:":"ప్రతి ఓనర్‌ను నొక్కి వాట్సాప్ మెసేజ్ పంపండి:",
+"Live location":"లైవ్ లొకేషన్","Start trip · share live location":"బయలుదేరండి · లొకేషన్ షేర్ చేయండి","Reached site · stop sharing":"సైట్ చేరుకున్నాం · ఆపండి","Work finished":"పని అయిపోయింది",
+"Work started":"పని మొదలైంది","Total":"మొత్తం","Save work sheet":"లెక్క సేవ్ చేయండి","Extra charges (₹)":"ఇతర ఖర్చులు (₹)","Amount paid (₹)":"ఇచ్చిన డబ్బు (₹)","Operator batta (₹)":"ఆపరేటర్ బత్తా (₹)","Payment":"చెల్లింపు","Note":"గమనిక",
+"10 digits":"10 అంకెలు","State":"రాష్ట్రం","District":"జిల్లా","Village / town":"గ్రామం / పట్టణం","Type village or town name":"గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి","village":"గ్రామం","town":"పట్టణం","Telangana":"తెలంగాణ","Andhra Pradesh":"ఆంధ్రప్రదేశ్","Machine location":"యంత్రం ఉన్న చోటు","No match. Try fewer letters.":"దొరకలేదు. తక్కువ అక్షరాలు టైప్ చేయండి.","Village, mandal, landmark":"గ్రామం, మండలం, గుర్తు"};
+const TERX=[[/^(\d+) machines? near (.+)$/,"$2 దగ్గర $1 యంత్రాలు"],[/^(\d+) mechanics? near (.+)$/,"$2 దగ్గర $1 మెకానిక్స్"],[/^(\d+) km$/,"$1 కి.మీ"],[/^\((\d+) ratings?\)$/,"($1 రేటింగ్స్)"],[/^(.*) · With operator$/,"$1 · ఆపరేటర్‌తో"],[/^(.*) · Without operator$/,"$1 · ఆపరేటర్ లేకుండా"]];
+function trText(n){const v=n.nodeValue,t=v.trim();if(!t)return;let r=TE[t];if(r==null)for(const [rx,rep] of TERX)if(rx.test(t)){r=t.replace(rx,rep);break}if(r!=null&&r!==t)n.nodeValue=v.replace(t,r)}
+function trEl(el){for(const a of ["placeholder","aria-label"]){const v=el.getAttribute&&el.getAttribute(a);if(v&&TE[v])el.setAttribute(a,TE[v])}}
+function trAll(root){if(root.nodeType==3){const p=root.parentNode;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)&&!(p.nodeName=="OPTION"&&!p.hasAttribute("value")))trText(root);return}if(root.nodeType!=1||/^(SCRIPT|STYLE|TEXTAREA|svg)$/i.test(root.nodeName))return;trEl(root);
+const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType==1&&/^(SCRIPT|STYLE|TEXTAREA|svg|PRE)$/i.test(n.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){if(n.nodeType==1)trEl(n);else if(!(n.parentNode.nodeName=="OPTION"&&!n.parentNode.hasAttribute("value")))trText(n)}}
+$("lang").textContent=LANG=="te"?"English":"తెలుగు";
+$("lang").onclick=()=>{ls.set("mh_lang",LANG=="te"?"en":"te");location.reload()};
+if(LANG=="te"){document.documentElement.lang="te";trAll(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type=="characterData")trText(m.target);else m.addedNodes.forEach(trAll)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+
+festival();addEventListener("hashchange",route);route();render();renderOwner();
+
+(async()=>{if(!CFG.url||!CFG.anonKey||!window.supabase){banner("Not connected to the database yet. Showing sample machines only.");return}
+sb=window.supabase.createClient(CFG.url,CFG.anonKey);
+if(TRIP){document.querySelector("nav").style.display="none";tripPage();return}
+const t=setTimeout(()=>{if(!ready)banner("The database is slow to answer. If this stays, the free project may be paused.")},10000);
+loadMachines().finally(()=>clearTimeout(t));loadRatings();loadVerified();if(location.hash=="#mech")loadMechs();
+let {data:{session}}=await sb.auth.getSession();
+if(!session){const r=await sb.auth.signInAnonymously();if(r.error){banner("Sign-in failed: "+r.error.message+". Turn on anonymous sign-ins in Supabase.");return}session=r.data.session}
+uid=session.user.id;loadBookings();renderOwner()})();
+}
+</script>
+</body>
+</html>
